@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import "../styles/hero.css";
+import { SITE } from "../data/site";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -13,6 +14,20 @@ const Hero = () => {
 
   useEffect(() => {
     // Set initial state for letters
+    const taglineText =
+      "React, Next.js and TypeScript, from the interface to the database.";
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reduceMotion) {
+      const tagline = document.querySelector(".tagline-text");
+      if (tagline) tagline.textContent = taglineText;
+      const cursor = document.querySelector(".tagline-cursor");
+      if (cursor) cursor.style.display = "none";
+      return undefined;
+    }
+
     gsap.set(".staggerbox", {
       y: 100,
       opacity: 0,
@@ -36,17 +51,22 @@ const Hero = () => {
     });
 
     // Split tagline text into characters for animation
-    const taglineText =
-      "Crafting modern web experiences with cutting-edge technologies";
+    
     const taglineContainer = document.querySelector(".tagline-text");
     if (taglineContainer) {
       taglineContainer.innerHTML = "";
-      taglineText.split("").forEach((char, i) => {
-        const span = document.createElement("span");
-        span.textContent = char === " " ? "\u00A0" : char; // Non-breaking space
-        span.className = "tagline-char";
-        span.style.opacity = "0";
-        taglineContainer.appendChild(span);
+      taglineText.split(" ").forEach((word, w, words) => {
+        const wordEl = document.createElement("span");
+        wordEl.className = "tagline-word";
+        word.split("").forEach((char) => {
+          const span = document.createElement("span");
+          span.textContent = char;
+          span.className = "tagline-char";
+          span.style.opacity = "0";
+          wordEl.appendChild(span);
+        });
+        taglineContainer.appendChild(wordEl);
+        if (w < words.length - 1) taglineContainer.appendChild(document.createTextNode(" "));
       });
     }
 
@@ -121,7 +141,7 @@ const Hero = () => {
         {
           opacity: 1,
           duration: 0.03,
-          stagger: 0.02,
+          stagger: 0.012,
           ease: "power1.inOut",
         },
         "-=0.2"
@@ -157,7 +177,7 @@ const Hero = () => {
           duration: 0.6,
           ease: "power2.out",
         },
-        "-=0.4"
+        2.4
       )
 
       .to(
@@ -168,7 +188,7 @@ const Hero = () => {
           duration: 0.6,
           ease: "power2.out",
         },
-        "-=0.3"
+        2.7
       );
 
     // Add continuous floating animation for shapes
@@ -262,6 +282,18 @@ const Hero = () => {
     }
   };
 
+  const scrollToProjects = (e) => {
+    e.preventDefault();
+    const target = document.getElementById("projects");
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.to(window, {
+      duration: reduce ? 0 : 1.2,
+      scrollTo: { y: target, offsetY: 80 },
+      ease: "power2.inOut",
+    });
+  };
+
   return (
     <section id="hero" className="hero" ref={heroRef}>
       <div className="hero-background">
@@ -278,13 +310,14 @@ const Hero = () => {
             </div>
 
             <div className="name-wrapper">
-              <h1 className="hero-name" ref={nameRef}>
+              <h1 className="hero-name" ref={nameRef} aria-label={SITE.name}>
                 {["M", "o", "h", "a", "m", "m", "a", "d"].map(
                   (letter, index) => (
                     <div
                       key={index}
                       ref={(el) => (letterRefs.current[index] = el)}
                       className="staggerbox"
+                      aria-hidden="true"
                       onMouseEnter={() => handleLetterMouseEnter(index)}
                       onMouseLeave={() => handleLetterMouseLeave(index)}
                     >
@@ -293,7 +326,7 @@ const Hero = () => {
                   )
                 )}
               </h1>
-              <div className="hero-role">Web Developer</div>
+              <div className="hero-role">{SITE.role}</div>
             </div>
 
             <div className="hero-tagline">
@@ -303,29 +336,33 @@ const Hero = () => {
               </p>
             </div>
 
-            <div className="scroll-indicator" onClick={scrollToNextSection}>
+            <button
+              type="button"
+              className="scroll-indicator"
+              onClick={scrollToNextSection}
+              aria-label="Scroll to the next section"
+            >
               <div className="mouse">
                 <div className="wheel"></div>
               </div>
               <div className="scroll-text">Scroll Down</div>
-            </div>
+            </button>
           </div>
 
           <div className="right-column">
             <div className="hero-cta">
               <a
-                href="https://github.com/mohmmadpouryousefi"
+                href="#projects"
                 className="primary-btn"
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={scrollToProjects}
               >
-                View My Work
-                <span className="btn-arrow">→</span>
+                View Projects
+                <span className="btn-arrow" aria-hidden="true">→</span>
               </a>
-              <a
-                href="mailto:mohammadpouryousefi@gmail.com"
-                className="secondary-btn"
-              >
+              <a href={SITE.cv} download className="secondary-btn">
+                Download CV
+              </a>
+              <a href={`mailto:${SITE.email}`} className="secondary-btn">
                 Contact Me
               </a>
             </div>

@@ -4,6 +4,7 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import "../styles/navbar.css";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { SITE } from "../data/site";
 
 gsap.registerPlugin(ScrollToPlugin);
 
@@ -27,7 +28,7 @@ const Navbar = () => {
       }
 
       // Detect active section
-      const sections = ["hero", "about", "skills", "projects", "contact"];
+      const sections = ["hero", "about", "experience", "skills", "projects", "contact"];
       const currentSection = sections.find((section) => {
         const element = document.getElementById(section);
         if (element) {
@@ -192,9 +193,13 @@ const Navbar = () => {
                 </a>
               </li>
               <li>
-                <Link to="/blog" onClick={closeMenu} className="nav-link">
-                  Blog
-                </Link>
+                <a
+                  href="#experience"
+                  onClick={(e) => scrollToSection("experience", e)}
+                  className={activeSection === "experience" ? "active" : ""}
+                >
+                  Experience
+                </a>
               </li>
               <li>
                 <a
@@ -227,13 +232,19 @@ const Navbar = () => {
           </div>
 
           {/* Mobile Menu Toggle */}
-          <div className="navbar-mobile-toggle" onClick={toggleMenu}>
-            <div className={`hamburger ${isMenuOpen ? "active" : ""}`}>
+          <button
+            type="button"
+            className="navbar-mobile-toggle"
+            onClick={toggleMenu}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMenuOpen}
+          >
+            <div className={`hamburger ${isMenuOpen ? "active" : ""}`} aria-hidden="true">
               <span></span>
               <span></span>
               <span></span>
             </div>
-          </div>
+          </button>
         </div>
       </nav>
 
@@ -256,7 +267,7 @@ const Navbar = () => {
             <span className="logo-text">Mohammad</span>
             <span className="logo-accent">Dev</span>
           </div>
-          <button className="close-menu-btn" onClick={closeMenu}>
+          <button type="button" className="close-menu-btn" onClick={closeMenu} aria-label="Close menu">
             <FaTimes />
           </button>
         </div>
@@ -284,10 +295,14 @@ const Navbar = () => {
               </a>
             </li>
             <li className="mobile-menu-item">
-              <Link to="/blog" onClick={closeMenu} className="nav-link">
-                <span className="menu-icon">📝</span>
-                <span className="menu-text">Blog</span>
-              </Link>
+              <a
+                href="#experience"
+                onClick={(e) => scrollToSection("experience", e)}
+                className={activeSection === "experience" ? "active" : ""}
+              >
+                <span className="menu-icon">💼</span>
+                <span className="menu-text">Experience</span>
+              </a>
             </li>
             <li className="mobile-menu-item">
               <a
@@ -324,17 +339,14 @@ const Navbar = () => {
           <div className="mobile-menu-footer">
             <div className="social-links">
               <a
-                href="https://github.com/mohmmadpouryousefi"
+                href={SITE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-link"
               >
-                GitHub
+                LinkedIn
               </a>
-              <a
-                href="mailto:mohammadpouryousefi@gmail.com"
-                className="social-link"
-              >
+              <a href={`mailto:${SITE.email}`} className="social-link">
                 Email
               </a>
             </div>

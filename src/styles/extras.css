@@ -1,0 +1,131 @@
+/* Accessibility and polish layered on top of the original styles. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10000;
+  background: #1a1f2b;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+:focus-visible {
+  outline: 3px solid #f29b55;
+  outline-offset: 3px;
+}
+
+/* White text on the orange/yellow gradient failed contrast. */
+.primary-btn {
+  color: #1a1f2b;
+}
+
+.scroll-indicator {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.hero-cta {
+  gap: 14px;
+}
+
+/* Skill chips are plain labels, not controls. */
+ul.skills-badges {
+  list-style: none;
+  padding: 0;
+}
+
+.skill-badge {
+  cursor: default;
+}
+
+.skills {
+  background-color: #f8f9fa;
+}
+
+ul.project-tech {
+  list-style: none;
+  padding: 0;
+}
+
+.project-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #1a1f2b;
+  background: linear-gradient(135deg, #f2c855, #f29b55);
+}
+
+.footer-email a {
+  color: inherit;
+  opacity: 0.85;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.tagline-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.scroll-text {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Orange gradient text was ~2:1 against the light section background. */
+.projects-title {
+  background: none;
+  -webkit-text-fill-color: #c2570a;
+  color: #c2570a;
+}
+
+.project-features li {
+  text-align: left;
+}
+
+.project-features ul {
+  list-style: none;
+  padding-left: 0;
+  max-width: 420px;
+  margin: 0 auto;
+}

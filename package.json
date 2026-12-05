@@ -1,12 +1,8 @@
 {
-  "name": "portfolio-project",
+  "name": "portfolio",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "engines": {
-    "node": "18.17.1",
-    "npm": "9.6.7"
-  },
   "scripts": {
     "dev": "vite",
     "start": "vite",
@@ -17,25 +13,15 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^6.5.0",
     "@radix-ui/react-slot": "^1.2.3",
     "@tailwindcss/vite": "^4.1.13",
-    "animejs": "^3.2.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "framer-motion": "^10.18.0",
     "gsap": "^3.13.0",
-    "lottie-react": "^2.4.1",
-    "lucide-react": "^0.539.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-icons": "^4.12.0",
     "react-router-dom": "^6.30.1",
-    "react-scroll": "^1.9.3",
-    "sass": "^1.92.1",
-    "shadcn-ui": "^0.9.5",
     "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {

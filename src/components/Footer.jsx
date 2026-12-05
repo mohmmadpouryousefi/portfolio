@@ -2,97 +2,84 @@ import React from "react";
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import "../styles/footer.css";
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
+import { FaLinkedin, FaEnvelope, FaFilePdf } from "react-icons/fa";
+import { SITE } from "../data/site";
 
 gsap.registerPlugin(ScrollToPlugin);
 
+const LINKS = [
+  ["hero", "Home"],
+  ["about", "About"],
+  ["experience", "Experience"],
+  ["skills", "Skills"],
+  ["projects", "Projects"],
+  ["contact", "Contact"],
+];
+
 const Footer = () => {
-  // Smooth scroll to section function
   const scrollToSection = (sectionId, event) => {
     event.preventDefault();
-
-    const targetSection = document.getElementById(sectionId);
-    if (targetSection) {
-      gsap.to(window, {
-        duration: 1.2,
-        scrollTo: {
-          y: targetSection,
-          offsetY: 80, // Account for navbar height
-        },
-        ease: "power2.inOut",
-      });
-    }
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.to(window, {
+      duration: reduce ? 0 : 1.2,
+      scrollTo: { y: target, offsetY: 80 },
+      ease: "power2.inOut",
+    });
   };
 
   return (
     <footer id="contact" className="footer">
       <div className="footer-content">
         <div className="footer-info">
-          <h3>MohammadDev</h3>
-          <p>Web Developer specializing in modern web experiences</p>
+          <h3>{SITE.name}</h3>
+          <p>
+            {SITE.role} · React, Next.js, TypeScript · {SITE.location}
+          </p>
         </div>
 
         <div className="footer-links">
           <h4>Links</h4>
           <ul>
-            <li>
-              <a href="#about" onClick={(e) => scrollToSection("about", e)}>
-                About
-              </a>
-            </li>
-            <li>
-              <a href="#skills" onClick={(e) => scrollToSection("skills", e)}>
-                Skills
-              </a>
-            </li>
-            <li>
-              <a href="#hero" onClick={(e) => scrollToSection("hero", e)}>
-                Home
-              </a>
-            </li>
-            <li>
-              <a href="#contact" onClick={(e) => scrollToSection("contact", e)}>
-                Contact
-              </a>
-            </li>
+            {LINKS.map(([id, label]) => (
+              <li key={id}>
+                <a href={`#${id}`} onClick={(e) => scrollToSection(id, e)}>
+                  {label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
         <div className="footer-contact">
           <h4>Contact</h4>
           <div className="social-icons">
-            <a
-              href="mailto:mohammadpouryousefi@gmail.com"
-              title="Email Me"
-              aria-label="Send email"
-            >
-              <FaEnvelope className="social-icon" />
+            <a href={`mailto:${SITE.email}`} title="Email me" aria-label="Email me">
+              <FaEnvelope className="social-icon" aria-hidden="true" />
             </a>
             <a
-              href="https://github.com/mohmmadpouryousefi"
+              href={SITE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              title="GitHub Profile"
-              aria-label="GitHub Profile"
+              title="LinkedIn profile"
+              aria-label="LinkedIn profile (opens in a new tab)"
             >
-              <FaGithub className="social-icon" />
+              <FaLinkedin className="social-icon" aria-hidden="true" />
             </a>
-            <a
-              href="https://linkedin.com/in/yourprofile"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="LinkedIn Profile"
-              aria-label="LinkedIn Profile"
-            >
-              <FaLinkedin className="social-icon" />
+            <a href={SITE.cv} download title="Download CV" aria-label="Download CV (PDF)">
+              <FaFilePdf className="social-icon" aria-hidden="true" />
             </a>
           </div>
+          <p className="footer-email">
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </p>
         </div>
       </div>
 
       <div className="footer-bottom">
         <p>
-          &copy; {new Date().getFullYear()} MohammadDev. All Rights Reserved.
+          &copy; {new Date().getFullYear()} {SITE.name}
         </p>
       </div>
     </footer>

@@ -1,140 +1,65 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "../styles/projects.css";
+import LazyVideo from "./LazyVideo";
+import { PROJECTS } from "../data/site";
 
 const Projects = () => {
-  const [selectedVideo, setSelectedVideo] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const closeRef = useRef(null);
+  const openerRef = useRef(null);
 
-  const projects = [
-    {
-      id: 1,
-      title: "🤖 Discord Assistant Bot",
-      description:
-        "A professional multi-platform assistant bot with advanced features and enterprise-grade architecture. Supports both Discord and Telegram platforms with weather data, QR code generation, and currency exchange.",
-      longDescription:
-        "Discord Assistant Bot is a sophisticated, multi-platform chatbot that operates seamlessly across Discord and Telegram platforms. Built with modern Node.js architecture, it features enterprise-grade logging, centralized configuration management, and an extensible command system.",
-      image: "/api/placeholder/400/250",
-      videoUrl: "/videos/DiscordAssistantBot.mp4", // Replace with actual video URL
-      technologies: [
-        "Node.js",
-        "Discord.js",
-        "Telegram API",
-        "Winston",
-        "WeatherAPI",
-        "MongoDB",
-      ],
-      features: [
-        "🎮 Dual Platform Support (Discord & Telegram)",
-        "🌤️ Real-time Weather Data",
-        "📱 QR Code Generation",
-        "🔧 Professional Logging System",
-        "⚙️ Centralized Configuration",
-        "🎛️ Interactive Menus",
-        "🔒 Enterprise-grade Architecture",
-      ],
-      githubUrl: "https://github.com/mohmmadpouryousefi/Discord-Assistant-Bot",
-      liveUrl: null,
-      category: "Bot Development",
-    },
-    {
-      id: 2,
-      title: "🚀 Portfolio Website",
-      description:
-        "A modern, responsive portfolio website showcasing cutting-edge web development skills with stunning GSAP animations and professional design.",
-      longDescription:
-        "This portfolio website demonstrates modern web development practices with React 18, GSAP animations, responsive design, and professional UI/UX. Features include typewriter animations, smooth scrolling navigation, and mobile-first design.",
-      image: "/api/placeholder/400/250",
-      videoUrl: "/videos/portfolio.mp4", // Local video file
-      technologies: [
-        "React 18",
-        "GSAP",
-        "Tailwind CSS",
-        "Vite",
-        "Node.js",
-        "Express",
-      ],
-      features: [
-        "✨ GSAP-Powered Animations",
-        "📱 Mobile-First Responsive Design",
-        "🎨 Glass Morphism Effects",
-        "🧭 Smooth Scroll Navigation",
-        "⚡ Performance Optimized",
-        "🎯 Modern UI Components",
-      ],
-      githubUrl: "https://github.com/mohmmadpouryousefi/portfolio",
-      liveUrl: "https://portfolio-1z8.pages.dev",
-      category: "Web Development",
-    },
-    {
-      id: 3,
-      title: "📊 CharteaseHub - Excel to Charts Tool",
-      description:
-        "A Next.js web application that converts Excel/CSV files into interactive, customizable charts with one-click downloads. Features Google Analytics integration, SEO optimization, and professional data visualization.",
-      longDescription:
-        "CharteaseHub is a comprehensive data visualization tool built with Next.js 15 that transforms Excel and CSV files into beautiful, interactive charts. The application includes advanced features like data preview, multiple chart types (bar, line, pie), PNG/PDF export capabilities, and is fully optimized for SEO with Google Search Console and Analytics 4 integration.",
-      image: "/api/placeholder/400/250",
-      videoUrl: null,
-      technologies: [
-        "Next.js 15",
-        "TypeScript",
-        "Recharts",
-        "SheetJS",
-        "Tailwind CSS",
-        "Google Analytics",
-      ],
-      features: [
-        "� Excel/CSV to Interactive Charts Conversion",
-        "� Multiple Chart Types (Bar, Line, Pie, Area)",
-        "� PNG/PDF Export Functionality",
-        "🎨 Advanced Chart Customization",
-        "� SEO Optimized with Google Analytics",
-        "� Fully Responsive Design",
-        "⚡ Performance Monitoring with Speed Insights",
-      ],
-      githubUrl: "https://github.com/mohmmadpouryousefi/charteasehub",
-      liveUrl: "https://charteasehub.com",
-      category: "Data Visualization",
-    },
-  ];
-
-  const openVideoModal = (videoUrl) => {
-    setSelectedVideo(videoUrl);
+  const open = (project, e) => {
+    openerRef.current = e.currentTarget;
+    setSelected(project);
+  };
+  const close = () => {
+    setSelected(null);
+    if (openerRef.current) openerRef.current.focus();
   };
 
-  const closeVideoModal = () => {
-    setSelectedVideo(null);
-  };
+  useEffect(() => {
+    if (!selected) return undefined;
+    closeRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [selected]);
 
   return (
-    <section id="projects" className="projects">
+    <section id="projects" className="projects" aria-labelledby="projects-title">
       <div className="projects-content">
         <div className="projects-header">
-          <h1 className="projects-title">🚀 My Projects</h1>
+          <h1 id="projects-title" className="projects-title">
+            Projects
+          </h1>
           <p className="projects-subtitle">
-            A showcase of my technical expertise and creative solutions
+            Things I've built, with live demos where available
           </p>
         </div>
 
         <div className="projects-grid">
-          {projects.map((project) => (
-            <div key={project.id} className="project-card">
+          {PROJECTS.map((project) => (
+            <article key={project.id} className="project-card">
               <div className="project-image-container">
-                {project.videoUrl && project.videoUrl.includes(".mp4") ? (
-                  <video
-                    src={project.videoUrl}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
+                {project.video ? (
+                  <LazyVideo
+                    src={project.video.src}
+                    poster={project.video.poster}
                     className="project-video-preview"
-                  >
-                    Your browser does not support the video tag.
-                  </video>
-                ) : (
+                  />
+                ) : project.image ? (
                   <img
                     src={project.image}
-                    alt={project.title}
+                    alt={`${project.title} screenshot`}
                     className="project-image"
+                    loading="lazy"
                   />
+                ) : (
+                  <div className="project-placeholder" aria-hidden="true">
+                    {project.title.slice(0, 2)}
+                  </div>
                 )}
               </div>
 
@@ -144,33 +69,23 @@ const Projects = () => {
                 <p className="project-description">{project.description}</p>
 
                 <div className="project-features">
-                  <h4>✨ Key Features:</h4>
+                  <h4>Key features</h4>
                   <ul>
-                    {project.features.slice(0, 3).map((feature, index) => (
-                      <li key={index}>{feature}</li>
+                    {project.features.map((f) => (
+                      <li key={f}>{f}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="project-tech">
-                  {project.technologies.map((tech, index) => (
-                    <span key={index} className="tech-tag">
+                <ul className="project-tech" aria-label="Technologies">
+                  {project.technologies.map((tech) => (
+                    <li key={tech} className="tech-tag">
                       {tech}
-                    </span>
+                    </li>
                   ))}
-                </div>
+                </ul>
 
                 <div className="project-links">
-                  {/* {project.githubUrl && (
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="project-link github-link"
-                    >
-                      <span>📁</span> Code
-                    </a>
-                  )} */}
                   {project.liveUrl && (
                     <a
                       href={project.liveUrl}
@@ -178,61 +93,62 @@ const Projects = () => {
                       rel="noopener noreferrer"
                       className="project-link live-link"
                     >
-                      <span>🌐</span> Live Demo
+                      Live Demo
+                      <span className="sr-only"> of {project.title} (opens in a new tab)</span>
                     </a>
                   )}
-                  {project.videoUrl && (
+                  {project.video && (
                     <button
+                      type="button"
                       className="project-link video-link"
-                      onClick={() => openVideoModal(project.videoUrl)}
+                      onClick={(e) => open(project, e)}
                     >
-                      <span>🎥</span> Video Demo
+                      Video Demo
+                      <span className="sr-only"> of {project.title}</span>
                     </button>
                   )}
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
 
-        {/* Video Modal */}
-        {selectedVideo && (
-          <div className="video-modal-overlay" onClick={closeVideoModal}>
-            <div className="video-modal" onClick={(e) => e.stopPropagation()}>
-              <button className="close-modal-btn" onClick={closeVideoModal}>
+        {selected && (
+          <div className="video-modal-overlay" onClick={close}>
+            <div
+              className="video-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${selected.title} video demo`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                ref={closeRef}
+                className="close-modal-btn"
+                onClick={close}
+                aria-label="Close video"
+              >
                 ✕
               </button>
               <div className="video-container">
-                {selectedVideo && selectedVideo.includes(".mp4") ? (
-                  <video
-                    src={selectedVideo}
-                    controls
-                    autoPlay
-                    loop
-                    muted
-                    className="video-player"
-                    style={{ width: "100%", height: "100%" }}
-                  >
-                    Your browser does not support the video tag.
-                  </video>
-                ) : (
-                  <iframe
-                    src={selectedVideo}
-                    title="Project Video Preview"
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
-                )}
+                <video
+                  src={selected.video.src}
+                  poster={selected.video.poster}
+                  controls
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="video-player"
+                  style={{ width: "100%", height: "100%" }}
+                />
               </div>
             </div>
           </div>
         )}
 
         <div className="projects-footer">
-          <p className="more-projects-text">
-            🚀 More exciting projects coming soon! Stay tuned for updates.
-          </p>
           <div className="contact-cta">
             <p>Have a project in mind?</p>
             <a href="#contact" className="cta-button">
